@@ -1422,7 +1422,7 @@ foes.forEach(f=>scene.remove(f[0]));foes.length=0;
 for(const [make,speed] of [[[miner,gravel],1.8],[[nine,nine],2.1],[[monkey,skeleton],1.6]])foes.push([make[0](),speed,-8,0,-18,1.8],[make[1](),speed*.9,8,0,-24,1.8]);
 // ===== playable monsters, monster shop, portal, doors =====
 const lvl=()=>Math.min(25,1+(save.xp/200|0));
-const BEASTS={pale:{n:'Rot',cost:10000},gray:{n:'Crawling Monster',cost:0},blue:{n:'Pickaxe',cost:20000,level:25}};
+const BEASTS={pale:{n:'Brug',cost:10000},gray:{n:'Crawling Monster',cost:0},blue:{n:'Shifty',cost:20000,level:25}};
 const owns=k=>!!BEASTS[k]&&(!BEASTS[k].cost||(k==='blue'&&lvl()>=25)||save.own.includes('beast_'+k));
 const mine_b=()=>BEASTS[save.beast]&&owns(save.beast)?save.beast:'gray';
 // Everyone starts with the free Crawling Monster unless they already selected another owned monster.
