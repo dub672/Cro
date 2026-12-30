@@ -1430,7 +1430,7 @@ let rotSource=null;
 function colorRotModel(model){
  const dark=new THREE.Color(0x383b40),red=new THREE.Color(0x99131d);
  model.traverse(part=>{
-  if(!part.isMesh||!part.geometry||part.geometry.getAttribute('color'))return;
+  if(!part.isMesh||!part.geometry)return;
   const geo=part.geometry,pos=geo.getAttribute('position');
   if(!pos)return;
   geo.computeBoundingBox();
