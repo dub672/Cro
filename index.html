@@ -1478,7 +1478,7 @@ function applyPickaxeModel(target){
  model.position.set(-((bounds.min.x+bounds.max.x)*.5)*scale,-bounds.min.y*scale,-((bounds.min.z+bounds.max.z)*.5)*scale);
  target.clear();target.add(model);target.userData.kind='pickaxe';
 }
-new THREE.GLTFLoader().load('pickaxe.glb',gltf=>{
+new THREE.GLTFLoader().load('pickaxe_under_25mb.glb',gltf=>{
  pickaxeSource=gltf.scene;
  for(const target of pickaxeInstances)applyPickaxeModel(target);
 },undefined,error=>console.warn('Pickaxe model could not load:',error));
