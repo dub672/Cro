@@ -1403,7 +1403,7 @@ const mine_b=()=>BEASTS[save.beast]&&owns(save.beast)?save.beast:'gray';
 const rotInstances=[];
 let rotSource=null;
 function colorRotModel(model){
- const dark=new THREE.Color(0x45494c),red=new THREE.Color(0xb51220);
+ const dark=new THREE.Color(0x383b40),red=new THREE.Color(0x99131d);
  model.traverse(part=>{
   if(!part.isMesh||!part.geometry||part.geometry.getAttribute('color'))return;
   const geo=part.geometry,pos=geo.getAttribute('position');
