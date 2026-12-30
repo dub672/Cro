@@ -1559,8 +1559,7 @@ const myClaws=new THREE.Group();for(const x of [-1,1]){const a=new THREE.Group()
 function ripArms(at){bleed(at);const skin=mat(0x6a4a30),blood=mat(0x1450ff,0x001060);for(const x of [-1,1]){const q=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.65,8),skin);q.position.set(at[0]+x*.35,1.2,at[2]);ball(.11,blood,0,.34,0,q);ball(.11,skin,0,-.38,0,q);scene.add(q);chunks.push({q,v:new V(x*3,3,Math.random()*2-1),t:6})}}
 const gore_=ripArms;
 let bm=0,tf=false;const mimic=()=>mode===1&&bm===2;
-let testNear=false;
-const amMonster=()=>testNear||!over&&mode===1&&it.includes(myId())&&(!mimic()||tf);
+const amMonster=()=>!over&&mode===1&&it.includes(myId())&&(!mimic()||tf);
 const blueHunting=()=>it.some(id=>id===myId()?mine_b()==='blue':peers.get(id)?.data?.bs==='blue'||(guest&&board[roster.indexOf(id)]?.bs==='blue'));
 function beastSwing(){if(cool_<=0&&amMonster()){swingT=.45;cool_=.8;thump(.6)}}
 addEventListener('keydown',e=>{if(e.code==='KeyF')beastSwing()});addEventListener('pointerdown',beastSwing);
@@ -1640,21 +1639,62 @@ function grabPlayers(dt){const vr=ren.xr.isPresenting;const can=amMonster()&&(te
  for(let i=0;i<70;i++)ball(.04,i%3?C:P,(i*7.31%27)-13.5,5.4+i*.37%1.6,40.5+i*4.77%17,scene);
  for(const x of [-11,11]){const st=mineBeast();st.position.set(x,.3,55);st.rotation.y=Math.PI+(x<0?-.5:.5);scene.add(st);box(2.6,.3,2,mat(0x1a1a30),x,.15,55);box(2.7,.06,2.1,R,x,.3,55);const l=new THREE.PointLight(0x2255ff,1,9);l.position.set(x,3,53);scene.add(l)}}
 function rise(){return amMonster()&&!duck?(mine_b()==='blue'?.9:.7):0}
-// one test dummy in the maps: walk up to it to try your monster on it
-const tdum=new THREE.Group();{const b=new THREE.Group(),f=new THREE.Group();b.position.y=.32;f.position.y=.62;tdum.add(b,f);dress(b,f,['monkey','none','none','normal']);const t=label('TEST DUMMY',.9,.22,0,1.05,0);tdum.add(t.m||t)}scene.add(tdum);
-const dHome=new V(1.5,0,-28),dVel=new V(),dLast=[new V(),new V()],dHandV=[new V(),new V()],dWas=[false,false];let dHeld=[false,false],dDown=0,dThrown=false;tdum.position.copy(dHome);
-function killDummy(){const q=tdum.position;ripArms([q.x,0,q.z]);dHits=0;dPull=0;tdum.visible=false;dDown=3;dHeld=[false,false];dThrown=false}
-function dummyTick(dt){const vr=ren.xr.isPresenting,q=tdum.position;testNear=mode!==2&&head.z<10&&Math.hypot(head.x-q.x,head.z-q.z)<8;
- if(dDown>0){if((dDown-=dt)<=0){q.copy(dHome);dVel.set(0,0,0);tdum.visible=true}return}
- hands.forEach((h,i)=>{if(!vr&&i!==1)return;const g=vr?grips()[i][1]>.6:!!keys.KeyG,p=h.getWorldPosition(new V());dHandV[i].lerp(p.clone().sub(dLast[i]).divideScalar(Math.max(dt,.008)),.5);dLast[i].copy(p);
-  if(testNear&&g&&!dWas[i]&&p.distanceTo(new V(q.x,q.y+.45,q.z))<(vr?.7:2.5))dHeld[i]=true;
-  if(dHeld[i]&&!g){dHeld[i]=false;if(!dHeld[1-i]){if(vr)dVel.copy(dHandV[i]).clampLength(0,12);else{cam.getWorldDirection(dVel).multiplyScalar(keys.ShiftLeft?1:8);dVel.y+=2}dThrown=true}}dWas[i]=g});
- const n=dHeld[0]?0:dHeld[1]?1:-1;
- if(n>=0){const p=hands[n].getWorldPosition(new V());if(!vr)p.set(0,0,-1).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion())).add(cam.getWorldPosition(new V()));q.set(p.x,Math.max(0,p.y-.5),p.z);
-  if(dHeld[0]&&dHeld[1]){const gap=hands[0].position.distanceTo(hands[1].position);if(!dPull)dPull=gap;else if(gap-dPull>.45)return killDummy()}else dPull=0;
-  return}
- dCool-=dt;if(testNear&&!dThrown&&dCool<=0&&swingT>.2&&Math.hypot(head.x-q.x,head.z-q.z)<1.6){dCool=.8;thump(.5);if(++dHits>=3)return killDummy()}
- dVel.y-=9*dt;q.addScaledVector(dVel,dt);if(q.y<=0){const hard=dThrown&&dVel.length()>7;q.y=0;dVel.set(0,0,0);dThrown=false;if(hard)killDummy()}}
+// One roaming, damageable NPC for each map. The old stationary test dummy is removed.
+const mapNPCs=maps.map((m,i)=>{
+ const npc=new THREE.Group(),body=new THREE.Group(),face=new THREE.Group();
+ body.position.y=.32;face.position.y=.62;npc.add(body,face);
+ dress(body,face,['monkey','none','none','normal']);
+ const tagNPC=label('ROAMING NPC',1.15,.24,0,1.12,0,'#101010','#b6f36a');npc.add(tagNPC.m||tagNPC);
+ scene.add(npc);npc.visible=false;
+ const x=(i%3-1)*5,z=-15-(i%4)*3;
+ npc.position.set(x,0,z);
+ return {g:npc,hp:3,respawn:0,dir:Math.random()*Math.PI*2,turn:0,home:new V(x,0,z),step:0,handLast:[new V(),new V()]};
+});
+let npcHitCool=0;
+function npcTick(dt){
+ const vr=ren.xr.isPresenting,view=vr?ren.xr.getCamera(cam):cam;
+ const at=vr?head:rig.position;
+ npcHitCool=Math.max(0,npcHitCool-dt);
+ mapNPCs.forEach((n,i)=>{
+  const active=i===map&&!over&&mode===0;
+  n.g.visible=active&&n.respawn<=0;
+  if(!active)return;
+  if(n.respawn>0){
+   n.respawn-=dt;
+   if(n.respawn<=0){n.hp=3;n.g.position.copy(n.home);n.dir=Math.random()*Math.PI*2}
+   return;
+  }
+  const p=n.g.position;
+  n.turn-=dt;
+  if(n.turn<=0){n.dir+=(Math.random()-.5)*2.2;n.turn=1.5+Math.random()*2.5}
+  const dx=Math.sin(n.dir),dz=Math.cos(n.dir);
+  p.x+=dx*1.05*dt;p.z+=dz*1.05*dt;
+  if(Math.abs(p.x)>22||p.z>-7||p.z<-36){n.dir+=Math.PI;p.x=Math.max(-21,Math.min(21,p.x));p.z=Math.max(-35,Math.min(-8,p.z))}
+  p.y=ground(p.x,p.z,p.y);
+  n.g.rotation.y=Math.atan2(dx,dz);
+  n.step+=dt*7;
+  n.g.position.y=p.y+Math.abs(Math.sin(n.step))*.045;
+  let hit=false;
+  if(!vr&&punch>0){
+   const origin=view.getWorldPosition(new V()),forward=view.getWorldDirection(new V());
+   const target=new V(p.x,p.y+1,p.z),delta=target.sub(origin);
+   hit=delta.length()<2.1&&delta.normalize().dot(forward)>.45;
+  }else if(vr){
+   hands.forEach((h,j)=>{
+    if(!h.userData.src)return;
+    const pos=h.getWorldPosition(new V()),speed=pos.distanceTo(n.handLast[j])/Math.max(dt,.008);
+    n.handLast[j].copy(pos);
+    if(speed>1.5&&pos.distanceTo(new V(p.x,p.y+1,p.z))<1.35)hit=true;
+   });
+  }
+  if(hit&&npcHitCool<=0){
+   npcHitCool=.45;n.hp--;thump(.65);
+   n.g.scale.setScalar(n.hp>0?1.08:1);
+   if(n.hp<=0){n.g.visible=false;n.respawn=12;say('NPC defeated!')}
+   else say('NPC hit! '+n.hp+' hits left.');
+  }
+ });
+}
 // win streak boards and buy-back ATMs, plus your own chest name
 function loseStreak(){if((save.streak||0)>5)save.lost=save.streak;save.streak=0}
 const atmTags=[],boards=[],mirrorTag=nameTag();
@@ -1719,7 +1759,7 @@ function beastTick(dt){const vr=ren.xr.isPresenting,me_=amMonster(),blue=me_&&mi
  myClaws.visible=false;if(myClaws.parent!==cam)cam.add(myClaws);myClaws.position.set(0,-.3+u*.05,-.6-u*.3);myClaws.children.forEach((c,i)=>{c.position.x=(i?1:-1)*(.38-u*.3)});
  legTick(me_,vr);deco[0].material.color.set(maps[map].thing);deco[1].material.color.set(maps[map].wall).multiplyScalar(1.5);
  monWall.visible=mode===1&&rig.position.z<10.5;if(monWall.visible&&rig.position.z>9.2){rig.position.z=9.2;lastZ=9.2}
- streakTick(dt);dummyTick(dt);portalTick();btmVote(dt);blueMoves(dt);grabPlayers(dt);monsterHands(amMonster(),vr);
+ streakTick(dt);npcTick(dt);portalTick();btmVote(dt);blueMoves(dt);grabPlayers(dt);monsterHands(amMonster(),vr);
  if(over&&rig.position.z>36&&rig.position.z<42&&Math.abs(rig.position.x)<2.5){if(!guest){mode=0;reset()}rig.position.set(0,0,15);vel.set(0,0,0);say('Back in the main lobby. Go through the door to play Survive.')}
  btmTick();
  const show_=mode===1&&map!==2;dframe.visible=show_;mdoors.forEach((d,i)=>{d.visible=show_;const open=!over&&got<=180;d.rotation.y+=((open?(i?-1:1)*1.7:0)-d.rotation.y)*Math.min(1,dt*3);if(show_&&!open&&Math.abs(rig.position.x)<3.2&&Math.abs(rig.position.z+33)<.4)rig.position.z=rig.position.z>-33?-32.6:-33.4});
