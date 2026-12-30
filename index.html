@@ -1402,9 +1402,32 @@ const owns=k=>!!BEASTS[k]&&(!BEASTS[k].cost||(k==='blue'&&lvl()>=25)||save.own.i
 const mine_b=()=>BEASTS[save.beast]&&owns(save.beast)?save.beast:'gray';
 const rotInstances=[];
 let rotSource=null;
+function colorRotModel(model){
+ const dark=new THREE.Color(0x45494c),red=new THREE.Color(0xb51220);
+ model.traverse(part=>{
+  if(!part.isMesh||!part.geometry||part.geometry.getAttribute('color'))return;
+  const geo=part.geometry,pos=geo.getAttribute('position');
+  if(!pos)return;
+  geo.computeBoundingBox();
+  const bb=geo.boundingBox,sz=bb.getSize(new V()),colors=new Float32Array(pos.count*3);
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+   const nx=Math.abs((x-(bb.min.x+bb.max.x)*.5)/Math.max(sz.x*.5,.0001));
+   const ny=(y-bb.min.y)/Math.max(sz.y,.0001);
+   const nz=(z-(bb.min.z+bb.max.z)*.5)/Math.max(sz.z*.5,.0001);
+   const fingers=nx>.66&&ny<.24;
+   const jawUnderside=nz>.48&&ny>.64&&ny<.77;
+   const c=(fingers||jawUnderside)?red:dark;
+   colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;
+  }
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  part.material=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.94,metalness:0});
+ });
+}
 function applyRotModel(target){
  if(!rotSource||!target)return;
  const model=rotSource.clone(true);
+ colorRotModel(model);
  model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new V());
  if(!size.y)return;
