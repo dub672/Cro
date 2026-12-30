@@ -1411,7 +1411,7 @@ function beastModel(kind){
  }
  if(kind==='pale'){
    // ROT: full gray-furred body, long arms, hunched shoulders and detailed face.
-   const fur=sm(0x777b7d),light=sm(0x96999a),dark=sm(0x45494c),mouth=sm(0x241316),eye=sm(0xd8d2bd,0x343020);
+   const fur=sm(0x777b7d),light=sm(0x96999a),dark=sm(0x45494c),mouth=sm(0x241316),eye=sm(0xff202b,0x8f0008),blood=sm(0xb51220,0x300006);
    el(fur,0,1.28,0,.52,.65,.38);el(light,0,1.68,-.02,.62,.42,.4);
    el(fur,0,2.13,.04,.39,.42,.34);el(light,0,2.27,.18,.32,.3,.25);
    el(mouth,0,2.04,.39,.26,.13,.08);
@@ -1420,8 +1420,10 @@ function beastModel(kind){
      el(fur,x*.34,2.16,.08,.17,.22,.19);
      rod(fur,[x*.38,1.72,0],[x*.62,1.24,.05],.19,.14);
      rod(light,[x*.62,1.24,.05],[x*.83,.56,.22],.14,.1);
-     el(fur,x*.86,.48,.23,.16,.17,.14);
-     for(let f=-1;f<=1;f++)rod(dark,[x*.86+f*.07,.45,.32],[x*.86+f*.09,.16,.38],.045,.012);
+     // Soft, rounded red plushie hands with short stubby fingers.
+     el(blood,x*.86,.43,.25,.19,.16,.16);
+     for(let f=-1;f<=1;f++)el(blood,x*.86+f*.105,.27,.31,.067,.12,.075);
+     el(blood,x*.68,.39,.32,.075,.12,.075);
    }
    for(let i=0;i<11;i++){const x=(i%4-1.5)*.19,y=.95+Math.floor(i/4)*.28;el(i%2?light:dark,x,y,-.32,.09,.13,.1)}
    for(let i=0;i<5;i++)rod(tooth,[-.18+i*.09,2.06,.45],[-.16+i*.09,1.98,.46],.025,.004);
@@ -1454,7 +1456,7 @@ function beastModel(kind){
 }
 // monster shop against the back wall
 const shopTags=Object.keys(BEASTS).map((k,i)=>{const x=-12.6-i*3,m=beastModel(k);m.position.set(x,.4,12);m.scale.setScalar(.85);scene.add(m);
- const base=box(2.2,.4,1.6,mat(0x241830,0x0c0618),x,.2,12),t=label(k,2.7,.42,x,2.9,11.55,0,'#140c22'),tap=()=>{if(!owns(k)){const c_=BEASTS[k].cost;if(save.coins<c_)return say(`${BEASTS[k].n} costs ${c_} coins or unlocks at level 25. You have ${save.coins}.`);save.coins-=c_;save.own.push('beast_'+k);$('coins').textContent=save.coins}save.beast=k;try{localStorage.setItem('vinepanic',JSON.stringify(save))}catch(e){}say(BEASTS[k].n+' equipped!')};
+ const base=box(2.2,.4,1.6,mat(0x241830,0x0c0618),x,.2,12),t=label(BEASTS[k].n+' · '+(BEASTS[k].cost?BEASTS[k].cost.toLocaleString()+' coins':'FREE'),2.7,.42,x,2.9,11.55,0,'#140c22'),tap=()=>{if(!owns(k)){const c_=BEASTS[k].cost;if(save.coins<c_)return say(`${BEASTS[k].n} costs ${c_} coins or unlocks at level 25. You have ${save.coins}.`);save.coins-=c_;save.own.push('beast_'+k);$('coins').textContent=save.coins}save.beast=k;try{localStorage.setItem('vinepanic',JSON.stringify(save))}catch(e){}say(BEASTS[k].n+' equipped!')};
  const hit=box(2,2.4,1,new THREE.MeshBasicMaterial({visible:false}),x,1.6,12);taps.push({o:hit,r:1.1,fn:tap},{o:base,r:.01,fn:tap});return[k,t]});
 label('MONSTER SHOP: touch to buy or equip',8,.7,-15.6,3.8,11.55,0,'#2a1048');
 
