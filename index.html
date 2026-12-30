@@ -1396,10 +1396,10 @@ foes.forEach(f=>scene.remove(f[0]));foes.length=0;
 for(const [make,speed] of [[[miner,gravel],1.8],[[nine,nine],2.1],[[monkey,skeleton],1.6]])foes.push([make[0](),speed,-8,0,-18,1.8],[make[1](),speed*.9,8,0,-24,1.8]);
 // ===== playable monsters, monster shop, portal, doors =====
 const lvl=()=>Math.min(25,1+(save.xp/200|0));
-const BEASTS={pale:{n:'Ribjaw',cost:0},gray:{n:'Crawler',cost:10000},blue:{n:'Miner',cost:20000}};
-const owns=k=>!BEASTS[k].cost||(k==='blue'&&!!save.owner)||save.own.includes('beast_'+k);
-const mine_b=()=>BEASTS[save.beast]&&owns(save.beast)?save.beast:'pale';
-function beastModel(kind){const g=new THREE.Group(),sm=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,map:MOTTLE,roughness:.9,flatShading:true,emissive:e});
+const BEASTS={pale:{n:'Rot',cost:10000},gray:{n:'Crawling Monster',cost:0},blue:{n:'Pickaxe',cost:20000,level:25}};
+const owns=k=>!!BEASTS[k]&&(!BEASTS[k].cost||(k==='blue'&&lvl()>=25)||save.own.includes('beast_'+k));
+const mine_b=()=>BEASTS[save.beast]&&owns(save.beast)?save.beast:'gray';
+function beastModel(kind){const g=new THREE.Group(),pic={pale:'https://static.wikia.nocookie.net/gilla/images/6/66/Rot.png/revision/latest?cb=20261123025625',gray:'https://media.sketchfab.com/models/7986a34f78284cd1bab0be8a65a28f04/thumbnails/04787eae7958469aa6b1ce964a6db185/9bbc1339edf54184b5a8335324fa04c.jpeg',blue:'https://static.wikia.nocookie.net/gilla/images/b/b7/Pickaxe.png/revision/latest/scale-to-width-down/250?cb=20261123030314'}[kind];if(pic){const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');loader.load(pic,tex=>{tex.colorSpace=THREE.SRGBColorSpace;const material=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide});const wide=kind==='gray',plane=new THREE.Mesh(new THREE.PlaneGeometry(wide?2.5:1.9,wide?1.9:2.8),material);plane.position.y=wide?1.05:1.4;g.add(plane)},undefined,err=>console.warn('Monster reference image failed to load:',kind,err));return g}const sm=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,map:MOTTLE,roughness:.9,flatShading:true,emissive:e});
  const add=(geo,m,x=0,y=0,z=0,p=g)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);p.add(q);return q};
  const el=(m,x,y,z,a,b,c,p)=>{const q=add(new THREE.IcosahedronGeometry(1,1),m,x,y,z,p);q.scale.set(a,b,c);return q};
  const rod=(m,a,b,r,r2=r,p=g)=>{const A=new V(...a),d=new V(...b).sub(A),q=add(new THREE.CylinderGeometry(r2,r,d.length(),7),m,0,0,0,p);q.position.copy(A).addScaledVector(d,.5);q.quaternion.setFromUnitVectors(up,d.normalize());return q};
@@ -1429,7 +1429,7 @@ function beastModel(kind){const g=new THREE.Group(),sm=(c,e=0)=>new THREE.MeshSt
  return g}
 // monster shop against the back wall
 const shopTags=Object.keys(BEASTS).map((k,i)=>{const x=-12.6-i*3,m=beastModel(k);m.position.set(x,.4,12);m.scale.setScalar(.85);scene.add(m);
- const base=box(2.2,.4,1.6,mat(0x241830,0x0c0618),x,.2,12),t=label(k,2.7,.42,x,2.9,11.55,0,'#140c22'),tap=()=>{if(!owns(k)){const c_=BEASTS[k].cost;if(save.coins<c_)return say(`${BEASTS[k].n} costs ${c_} coins. You have ${save.coins}.`);save.coins-=c_;save.own.push('beast_'+k);$('coins').textContent=save.coins}save.beast=k;try{localStorage.setItem('vinepanic',JSON.stringify(save))}catch(e){}say(BEASTS[k].n+' equipped!')};
+ const base=box(2.2,.4,1.6,mat(0x241830,0x0c0618),x,.2,12),t=label(k,2.7,.42,x,2.9,11.55,0,'#140c22'),tap=()=>{if(!owns(k)){const c_=BEASTS[k].cost;if(save.coins<c_)return say(`${BEASTS[k].n} costs ${c_} coins or unlocks at level 25. You have ${save.coins}.`);save.coins-=c_;save.own.push('beast_'+k);$('coins').textContent=save.coins}save.beast=k;try{localStorage.setItem('vinepanic',JSON.stringify(save))}catch(e){}say(BEASTS[k].n+' equipped!')};
  const hit=box(2,2.4,1,new THREE.MeshBasicMaterial({visible:false}),x,1.6,12);taps.push({o:hit,r:1.1,fn:tap},{o:base,r:.01,fn:tap});return[k,t]});
 label('MONSTER SHOP: touch to buy or equip',8,.7,-15.6,3.8,11.55,0,'#2a1048');
 
@@ -1597,7 +1597,7 @@ function monsterHands(on,vr){
   span(a.upper,sh,el);span(a.fore,el,p);a.hand.position.copy(p);a.hand.quaternion.copy(hq);
   const curled=vr?grips()[hands.indexOf(h)][1]:(i?1:0);a.hand.children.slice(1).forEach(f=>{f.rotation.x=-curled*.7;f.userData.t.rotation.x=-curled*.9})})}
 function beastTick(dt){const vr=ren.xr.isPresenting,me_=amMonster(),blue=me_&&mine_b()==='blue';swingT-=dt;cool_-=dt;
- for(const [k,t] of shopTags)t.write(`${BEASTS[k].n}: ${!owns(k)?BEASTS[k].cost+' coins':mine_b()===k?'Equipped':k==='pale'?'Free':'Equip'}`);
+ for(const [k,t] of shopTags)t.write(`${BEASTS[k].n}: ${!owns(k)?(k==='blue'?'20,000 coins or Level 25':BEASTS[k].cost+' coins'):mine_b()===k?'Equipped':'Equip'}`);
  const right=hands.find(h=>h.userData.side==='right'),par=vr&&right?right:cam;if(myPick_.parent!==par)par.add(myPick_);myPick_.visible=blue;
  const u=swingT>0?Math.sin((1-swingT/.45)*Math.PI):0;myPick_.position.set(...(par===cam?[.31-u*.4,-.14,-.6-u*.15]:[0,0,-.1]));myPick_.rotation.set((par===cam?0:-.5)-u*1.6,0,-.3+u*1.2);myPick_.scale.setScalar(1.05);
  if(me_&&vr&&hands.some(h=>h.userData.src?.gamepad?.buttons[0]?.pressed))beastSwing();
