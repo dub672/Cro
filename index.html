@@ -478,7 +478,7 @@ function thump(v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
 const sound=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}};
 
 const keys={};
-onkeydown=e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;sound();if(!e.repeat){if(e.code==='KeyR')record();if(e.code==='KeyC')flip();if(e.code==='KeyP')photo();if(e.code==='KeyF')punch=.3;if(e.code==='KeyB')torchToggle();if(/Digit[1-6]/.test(e.code))choose([2,4,6,7,8,9][+e.code[5]-1])}};onkeyup=e=>keys[e.code]=0;
+onkeydown=e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;sound();if(!e.repeat){if(e.code==='KeyR')record();if(e.code==='KeyC')flip();if(e.code==='KeyP')photo();if(e.code==='KeyF')punch=.3;if(/Digit[1-6]/.test(e.code))choose([2,4,6,7,8,9][+e.code[5]-1])}};onkeyup=e=>keys[e.code]=0;
 const el=ren.domElement;let drag;
 el.onpointerdown=e=>{drag=[e.clientX,e.clientY];sound()};onpointerup=()=>drag=null;
 onpointermove=e=>{if(!drag||ren.xr.isPresenting)return;yaw-=(e.clientX-drag[0])*.005;
@@ -1504,8 +1504,7 @@ function blueMoves(dt){const vr=ren.xr.isPresenting;if(!(amMonster()&&mine_b()==
 let wounds={},pull=0,dPull=0,dHits=0,dCool=0,grabbed=[null,null],thrown=[null,0,0],thrownSeen={};const gPrev=[new V(),new V()],gVel=[new V(),new V()],gPos=[0,0,0];
 const others=()=>guest?board.map((q,i)=>[roster[i],q]).filter(([k,q])=>q&&k!==myId()):[...peers].filter(([,c])=>c.data).map(([k,c])=>[k,c.data]);
 function toss(id,speed){thrown=[id,thrown[1]+1,speed];grabbed=grabbed.map(g=>g===id?null:g);thump(.8)}
-let aWas=false;
-function grabPlayers(dt){const vr=ren.xr.isPresenting,R_=hands.find(h=>h.userData.side==='right'),a_=!!R_?.userData.src?.gamepad?.buttons[4]?.pressed;if(a_&&!aWas&&mimic()&&!over&&it.includes(myId()))torchToggle();aWas=a_;const can=amMonster()&&(testNear||!(got>180));if(over)wounds={};
+function grabPlayers(dt){const vr=ren.xr.isPresenting;const can=amMonster()&&(testNear||!(got>180));if(over)wounds={};
  if(!can)grabbed=[null,null];
  else hands.forEach((h,i)=>{if(!vr&&i!==1)return;const grip=vr?grips()[i][1]>.6:!!keys.KeyG,p=h.getWorldPosition(new V()),local=rig.worldToLocal(p.clone());
   gVel[i].lerp(local.clone().sub(gPrev[i]).divideScalar(Math.max(dt,.008)),.5);gPrev[i].copy(local);
