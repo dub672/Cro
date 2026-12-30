@@ -47,7 +47,7 @@ button{pointer-events:auto;font:inherit;padding:8px 14px;background:#ff6a2b;colo
 <script>{const t=['Hide in a round den and the monster cannot see you.','Push down and back to hop.','Once a round starts, the gate stays shut.','Touch a portal to vote for a map.','Punch the player monster three times.'];document.getElementById('tip').textContent='Tip: '+t[Math.random()*t.length|0];setTimeout(()=>document.getElementById('load').remove(),3500)}</script>
 <div id="ui" class="min"><b>Vine Panic</b> <button id="menuBtn" onclick="document.getElementById('ui').classList.toggle('min');this.blur()">Menu (M)</button><div id="hint">WASD to move, drag to look. Press E at the green button to open the gate.</div><div id="pickaxeControls" hidden style="margin:8px 0;padding:9px 12px;border:1px solid #39ff00;border-radius:8px;background:#071b0beF;color:#baff9a"><b style="color:#39ff00">PICKAXE CONTROLS</b><br>Desktop: F swings your pickaxe · Shift crouches · Swing into a wall to latch on · Hold Space to climb while latched.<br>VR: Swing your right controller to attack · Push the pickaxe into a wall to latch · Hold the right grip to let go · Click the left stick to crouch · Click the right stick to jump · Use the right stick to move.</div><div id="msg"></div><div id="roleTag" aria-live="polite"></div>
 <div>Desktop: WASD or arrows to move, drag to look. Light freezes it.<br>Desktop: G grabs/throws, Z/X lift hands, V lifts fingers, Space hops. VR: push off floor, walls and crates. Grip grabs the camera, X records, Y takes a photo, A flips it, B drops your weapon, grip grabs. Right stick turns.</div>
-<p><button id="vr">Enter VR</button><button id="torchBtn">Flashlight (B)</button><button id="again">Restart</button><button id="rec">Record / stop (R)</button><button id="flip">Flip selfie</button><button id="pic">Take photo (P)</button> <button id="cmode"></button><button id="cin"></button><button id="cout"></button><button id="csm"></button><button id="cdist"></button> <a id="save" hidden style="pointer-events:auto;color:#b6f36a">Save video</a> <a id="savepic" hidden style="pointer-events:auto;color:#b6f36a">Save photo</a><br><img id="thumb" hidden width="160" alt="Your latest photo"><br>Name: <input id="name" maxlength="12" style="pointer-events:auto;width:8em"> Coins: <b id="coins">0</b><div id="shop" style="max-width:520px"></div><div id="monsterShop" style="max-width:520px;margin:8px 0;padding:9px;border:1px solid #39ff00;border-radius:8px;background:#071b0b;color:#d8ffd0"><b style="color:#39ff00">MONSTER SHOP</b><div id="monsterShopItems"></div></div><div style="margin:8px 0"><button id="friendsBtn">Friends</button><div id="friendsPanel" hidden style="padding:9px;border:1px solid #39ff00;border-radius:8px;background:#071b0b;color:#d8ffd0"><b>FRIENDS</b><div id="friendsList">No friends added yet.</div></div></div><div id="fits"></div><div id="quest"></div><button id="go">Start round (host)</button> <button id="music">Music: on</button> <button id="mic">Join voice chat</button> <button id="mute">Mute everyone</button><div id="voices"></div><button id="host">Host a room</button><input id="code" maxlength="5" placeholder="Room code" style="pointer-events:auto;width:8em;font:inherit"> <button id="join">Join room</button> <b id="room"></b><br><button id="m2">Caves</button><button id="m4">Science Lab</button><button id="m6">Haunted Mansion</button></p></div>
+<p><button id="vr">Enter VR</button><button id="torchBtn">Flashlight (B)</button><button id="again">Restart</button><button id="rec">Record / stop (R)</button><button id="flip">Flip selfie</button><button id="pic">Take photo (P)</button> <button id="cmode"></button><button id="cin"></button><button id="cout"></button><button id="csm"></button><button id="cdist"></button> <a id="save" hidden style="pointer-events:auto;color:#b6f36a">Save video</a> <a id="savepic" hidden style="pointer-events:auto;color:#b6f36a">Save photo</a><br><img id="thumb" hidden width="160" alt="Your latest photo"><br>Name: <input id="name" maxlength="12" style="pointer-events:auto;width:8em"> Coins: <b id="coins">0</b><br><b id="crystalInventory">Crystals: 0 Red · 0 Yellow · 0 Blue · 0 Gold</b><div id="shop" style="max-width:520px"></div><div id="monsterShop" style="max-width:520px;margin:8px 0;padding:9px;border:1px solid #39ff00;border-radius:8px;background:#071b0b;color:#d8ffd0"><b style="color:#39ff00">MONSTER SHOP</b><div id="monsterShopItems"></div></div><div style="margin:8px 0"><button id="friendsBtn">Friends</button><div id="friendsPanel" hidden style="padding:9px;border:1px solid #39ff00;border-radius:8px;background:#071b0b;color:#d8ffd0"><b>FRIENDS</b><div id="friendsList">No friends added yet.</div></div></div><div id="fits"></div><div id="quest"></div><button id="go">Start round (host)</button> <button id="music">Music: on</button> <button id="mic">Join voice chat</button> <button id="mute">Mute everyone</button><div id="voices"></div><button id="host">Host a room</button><input id="code" maxlength="5" placeholder="Room code" style="pointer-events:auto;width:8em;font:inherit"> <button id="join">Join room</button> <b id="room"></b><br><button id="m2">Caves</button><button id="m4">Science Lab</button><button id="m6">Haunted Mansion</button></p></div>
 
 <script>
 (()=>{
@@ -890,7 +890,7 @@ function lobbyTick(dt){
   const v=h?h.getWorldPosition(new V()):new V(head.x+side*.35,head.y-.6,head.z);v.z=34-v.z;g.position.copy(v);const col=SKINS[save.skin][2];m.color.set(col);o.material.color.set(col);claws(g,save.skin==='puppy');sleeves(o,save.top);stretch(o,dface.position,dface.rotation.y,-side,v,g)});
  if(String(look())!==dummy.userData.k){dummy.userData.k=String(look());dress(dummy,dface,look())}
  const vr=ren.xr.isPresenting,e=new THREE.Euler().setFromQuaternion((vr?ren.xr.getCamera(cam):cam).getWorldQuaternion(new THREE.Quaternion()),'YXZ');
- myArms.forEach((o,i)=>{o.visible=!vr||!!hands[i].userData.src;o.material.color.set(amMonster()?{blue:0x1d46a8,pale:0x5a5e4c,gray:0x55565a}[mine_b()]:SKINS[save.skin][2]);
+ myArms.forEach((o,i)=>{o.visible=!vr||!!hands[i].userData.src;o.material.color.set(amMonster()?{blue:0x1d46a8,pale:0x5a5e4c,gray:0x55565a,nine:0x9c7c84}[mine_b()]:SKINS[save.skin][2]);
   sleeves(o,amMonster()?'none':save.top);if(o.visible)stretch(o,head,e.y,(hands[i].userData.side?hands[i].userData.side==='left':!i)?-1:1,hands[i].getWorldPosition(new V()),hands[i],vr)});
  if((drawn-=dt)>0)return;drawn=1;
  const list=guest?board:[me(),...[...peers.values()].map(c=>c.data).filter(Boolean)],g=wall.getContext('2d');
@@ -1422,7 +1422,7 @@ foes.forEach(f=>scene.remove(f[0]));foes.length=0;
 for(const [make,speed] of [[[miner,gravel],1.8],[[nine,nine],2.1],[[monkey,skeleton],1.6]])foes.push([make[0](),speed,-8,0,-18,1.8],[make[1](),speed*.9,8,0,-24,1.8]);
 // ===== playable monsters, monster shop, portal, doors =====
 const lvl=()=>Math.min(25,1+(save.xp/200|0));
-const BEASTS={pale:{n:'Brug',cost:10000},gray:{n:'Crawling Monster',cost:0},blue:{n:'Shifty',cost:20000,level:25}};
+const BEASTS={pale:{n:'Rot',cost:10000},gray:{n:'Crawling Monster',cost:0},blue:{n:'Pickaxe Monster',cost:20000,level:25},nine:{n:'Nine',cost:0}};
 const owns=k=>!!BEASTS[k]&&(!BEASTS[k].cost||(k==='blue'&&lvl()>=25)||save.own.includes('beast_'+k));
 const mine_b=()=>BEASTS[save.beast]&&owns(save.beast)?save.beast:'gray';
 // Everyone starts with the free Crawling Monster unless they already selected another owned monster.
@@ -1454,7 +1454,6 @@ function colorRotModel(model){
 function applyRotModel(target){
  if(!rotSource||!target)return;
  const model=rotSource.clone(true);
- colorRotModel(model);
  model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new V());
  if(!size.y)return;
@@ -1496,7 +1495,6 @@ function colorPickaxeModel(model){
 function applyPickaxeModel(target){
  if(!pickaxeSource||!target)return;
  const model=pickaxeSource.clone(true);
- colorPickaxeModel(model);
  model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new V());
  if(!size.y)return;
@@ -1523,6 +1521,13 @@ function beastModel(kind){
    if(pickaxeSource)applyPickaxeModel(g);
    return g;
  }
+ if(kind==='nine'){
+   // NINE: reuse the existing detailed escaped-lab creature model.
+   const model=nine();
+   model.scale.setScalar(.78);
+   model.userData.kind='nine';
+   return model;
+ }
  if(kind==='pale'){
    // ROT: full gray-furred body, long arms, hunched shoulders and detailed face.
    const fur=sm(0x777b7d),light=sm(0x96999a),dark=sm(0x45494c),mouth=sm(0x241316),eye=sm(0xff202b,0x8f0008),blood=sm(0xb51220,0x300006);
@@ -1545,27 +1550,89 @@ function beastModel(kind){
    el(dark,0,1.55,-.31,.38,.48,.12);for(let i=0;i<7;i++)el(light,(i-3)*.09,1.25+(i%2)*.15,-.4,.06,.12,.07);
    g.userData.kind='rot';rotInstances.push(g);if(rotSource)applyRotModel(g);return g;
  }
- // CRAWLING MONSTER: low, legless body with long reaching arms and a forward jaw.
- const hide=sm(0x55565a),ridge=sm(0x77787a),shadow=sm(0x292b30),inside=sm(0x3b1118),eyes=sm(0xe6e1d2,0x282016);
- el(hide,0,.66,0,.92,.38,.48);el(ridge,0,.79,-.08,.72,.3,.4);
- el(hide,0,.84,.42,.48,.34,.42);el(shadow,0,.57,.75,.43,.19,.12);
- el(inside,0,.56,.84,.33,.11,.045);
- for(let i=0;i<7;i++)rod(tooth,[-.29+i*.095,.61,.88],[-.27+i*.095,.48,.9],.028,.006);
+ // CRAWLING MONSTER: detailed procedural 3D creature. Low, legless silhouette.
+ // Layered anatomy, plated back, articulated arms, claws, sockets and a deep jaw.
+ const hide=sm(0x42464b),hideMid=sm(0x555b61),ridge=sm(0x747b82),
+       plate=sm(0x30363d),belly=sm(0x252a30),inside=sm(0x240b10),
+       gums=sm(0x641d25),eyes=sm(0xe6e1d2,0x282016),vein=sm(0x252b31);
+ // Main torso and shoulder mass: broad, flattened and visibly layered.
+ el(belly,0,.55,-.02,.78,.29,.58);
+ el(hide,0,.68,.02,.91,.38,.53);
+ el(hideMid,0,.78,-.13,.76,.32,.46);
+ el(ridge,0,.87,-.22,.59,.25,.36);
+ // Neck and oversized skull, angled toward the player.
+ el(hide,0,.83,.38,.52,.34,.48);
+ el(hideMid,0,.99,.49,.43,.31,.38);
+ el(plate,0,1.17,.43,.35,.19,.31);
+ // Brow ridges and recessed eye sockets.
  for(const x of [-1,1]){
-   el(eyes,x*.2,.96,.72,.09,.07,.045);el(black,x*.2,.96,.76,.035,.045,.02);
-   // four long, jointed crawling arms; no legs.
-   const side=x;
-   rod(hide,[side*.48,.72,.18],[side*.9,.47,.48],.18,.13);
-   el(ridge,side*.9,.47,.48,.16,.14,.16);
-   rod(hide,[side*.9,.47,.48],[side*1.23,.14,.86],.13,.09);
-   el(hide,side*1.25,.12,.88,.19,.09,.2);
-   for(let f=-1;f<=1;f++)rod(shadow,[side*1.25+f*.09,.1,.98],[side*1.25+f*.12,-.02,1.28],.045,.009);
-   rod(hide,[side*.48,.68,-.12],[side*.75,.34,-.55],.14,.1);
-   rod(hide,[side*.75,.34,-.55],[side*1.12,.08,-.82],.1,.065);
-   el(hide,side*1.14,.06,-.84,.15,.08,.17);
+   el(plate,x*.205,1.12,.73,.19,.16,.095);
+   el(inside,x*.205,1.105,.804,.112,.105,.035);
+   el(eyes,x*.205,1.105,.831,.064,.065,.025);
+   el(glow,x*.205,1.105,.852,.026,.035,.012);
+   rod(ridge,[x*.08,1.25,.68],[x*.34,1.27,.59],.075,.035);
+   // Cheek plates and side gill details.
+   el(hideMid,x*.39,.88,.63,.16,.22,.18);
+   for(let j=0;j<3;j++)rod(plate,[x*(.43+j*.045),.78-j*.075,.72],[x*(.48+j*.045),.72-j*.075,.77],.025,.012);
  }
- for(let i=0;i<8;i++){const x=(i-3.5)*.18;el(i%2?ridge:shadow,x,.91,-.34,.07,.15,.12)}
- el(shadow,0,.58,-.39,.55,.2,.12);
+ // Open jaw, inner mouth, gums and multiple irregular teeth.
+ el(plate,0,.72,.78,.47,.2,.23);
+ el(inside,0,.625,.91,.39,.13,.12);
+ el(gums,0,.57,.94,.34,.065,.07);
+ for(let i=0;i<9;i++){
+   const x=(i-4)*.078, h=.075+(i%3)*.025;
+   rod(tooth,[x,.69,.99],[x+(i%2?.012:-.012),.69-h,.995],.027,.004);
+   if(i%2===0)rod(tooth,[x,.55,.99],[x,.55+h*.72,1.0],.022,.003);
+ }
+ // Nostrils and bony muzzle ridges.
+ for(const x of [-1,1]){
+   el(inside,x*.105,1.015,.83,.045,.035,.018);
+   rod(ridge,[x*.04,.94,.84],[x*.25,.91,.88],.045,.025);
+ }
+ // Raised segmented spinal plates and small hooked dorsal spines.
+ for(let i=0;i<9;i++){
+   const z=-.55+i*.13, y=.92+Math.sin(i/8*Math.PI)*.08;
+   el(plate,0,y,z,.16,.13,.105);
+   rod(ridge,[0,y+.06,z-.025],[0,y+.19+(i%2)*.035,z-.09],.055,.006);
+   for(const x of [-1,1]){
+     el(hideMid,x*.43,y-.02,z,.12,.105,.11);
+     rod(vein,[x*.48,y-.03,z-.03],[x*.62,y-.12,z-.13],.025,.009);
+   }
+ }
+ // Four long articulated arms, two forward and two swept backward; no legs.
+ for(const x of [-1,1]){
+   // Forward shoulder, upper arm and elbow joint.
+   el(hideMid,x*.53,.69,.18,.25,.27,.28);
+   rod(hide,[x*.52,.69,.18],[x*.91,.46,.49],.19,.135);
+   el(plate,x*.77,.53,.37,.19,.17,.19);
+   el(hideMid,x*.91,.46,.49,.15,.14,.15);
+   rod(hideMid,[x*.91,.46,.49],[x*1.23,.16,.83],.14,.095);
+   el(plate,x*1.23,.16,.83,.15,.12,.16);
+   el(hide,x*1.29,.105,.94,.22,.105,.22);
+   // Three long hooked fingers and a thumb on each front hand.
+   for(let f=-1;f<=1;f++){
+     const fx=x*1.29+f*.115;
+     rod(hideMid,[fx,.09,1.04],[fx+x*.025,-.015,1.28],.052,.027);
+     rod(plate,[fx+x*.025,-.015,1.28],[fx+x*.035,.005,1.39],.028,.004);
+     el(ridge,fx,.07,1.08,.055,.045,.08);
+   }
+   rod(hideMid,[x*1.12,.14,1.0],[x*1.04,.02,1.17],.055,.028);
+   // Rear arm reaches outward and braces the crawling body.
+   el(hideMid,x*.48,.64,-.22,.2,.2,.23);
+   rod(hide,[x*.48,.64,-.22],[x*.77,.34,-.57],.15,.105);
+   el(plate,x*.77,.34,-.57,.13,.12,.14);
+   rod(hideMid,[x*.77,.34,-.57],[x*1.12,.09,-.84],.105,.07);
+   el(hide,x*1.14,.07,-.86,.17,.09,.18);
+   for(let f=-1;f<=1;f++){
+     rod(plate,[x*1.14+f*.075,.06,-.9],[x*1.14+f*.09,-.015,-1.08],.038,.006);
+   }
+ }
+ // Fine raised tendons and layered shoulder ridges finish the 3D silhouette.
+ for(const x of [-1,1]){
+   for(let j=0;j<4;j++){
+     rod(ridge,[x*(.2+j*.07),.9-j*.055,.18],[x*(.35+j*.075),.83-j*.055,.42],.025,.012);
+   }
+ }
  g.userData.kind='crawler';return g;
 }
 // monster shop: visible previews with bright green buy/equip buttons
@@ -1582,7 +1649,7 @@ function declinedBuySound(){
  }
 }
 const shopTags=Object.keys(BEASTS).map((k,i)=>{
- const x=k==='blue'?-15.6:k==='gray'?-12.6:-18.6,m=beastModel(k);
+ const x=({pale:-18.6,blue:-15.6,gray:-12.6,nine:-9.6}[k]??-18.6),m=beastModel(k);
  m.position.set(x,.4,12);m.scale.setScalar(.85);scene.add(m);
  const base=box(2.2,.4,1.6,mat(0x241830,0x0c0618),x,.2,12);
  const t=label(BEASTS[k].n+' · '+(BEASTS[k].cost?BEASTS[k].cost.toLocaleString()+' coins':'FREE'),2.7,.42,x,2.9,11.55,0,'#140c22');
@@ -1834,7 +1901,7 @@ function btmTick(){const n=Math.max(1,guest?board.length:1+[...peers.values()].f
  if(0)info2.write(`Map: ${maps[map].name}  |  Mode: ${['1 Monster','2 Monsters','Mimic'][bm]}`);screen3.write($('room').textContent||typed||'Type a code')}
 const myLegs=new THREE.Group();scene.add(myLegs);let legKind='',legStep=0;const legLast=new V();
 function legTick(on,vr){myLegs.visible=on;if(!on)return;const k=mine_b();
- if(k!==legKind){legKind=k;myLegs.clear();const m=mat({blue:0x1c3f9c,pale:0x66705a,gray:0x55565a}[k]),red=mat(0x6a0c10),wood=mat(0x5a3c20);
+ if(k!==legKind){legKind=k;myLegs.clear();const m=mat({blue:0x1c3f9c,pale:0x66705a,gray:0x55565a,nine:0x9c7c84}[k]),red=mat(0x6a0c10),wood=mat(0x5a3c20);
   for(const x of [-1,1]){const l=new THREE.Group();l.position.set(x*.17,1,0);myLegs.add(l);const peg=k==='blue'&&x<0;box(.17,.52,.19,m,0,-.26,0,l);
    if(peg){box(.2,.07,.22,wood,0,-.53,0,l);box(.07,.46,.07,wood,0,-.77,0,l)}else{box(.13,.46,.14,m,0,-.73,-.02,l);box(.19,.09,.34,m,0,-.955,-.09,l);if(k==='gray')box(.15,.07,.16,red,0,-.52,0,l)}}}
  const view=vr?ren.xr.getCamera(cam):cam,yaw_=new THREE.Euler().setFromQuaternion(view.getWorldQuaternion(new THREE.Quaternion()),'YXZ').y,floor=vr?rig.position.y-off:jy;
@@ -1862,7 +1929,7 @@ function monsterHands(on,vr){
  if(on){for(const a of myArms)a.visible=false;watch.visible=false}plush.visible=!on;
  const view=vr?ren.xr.getCamera(cam):cam,q=view.getWorldQuaternion(new THREE.Quaternion()),yq=new THREE.Quaternion().setFromAxisAngle(up,new THREE.Euler().setFromQuaternion(q,'YXZ').y);
  beastArms.forEach((a,i)=>{const h=vr?hands.find(h=>h.userData.side===(i?'right':'left')&&h.userData.src):null;a.g.visible=on&&(!vr||!!h);if(!a.g.visible)return;
-  a.skin.color.set({blue:0x1d3f96,pale:0x5a5e4c,gray:0x55565a}[mine_b()]);
+  a.skin.color.set({blue:0x1d3f96,pale:0x5a5e4c,gray:0x55565a,nine:0x9c7c84}[mine_b()]);
   const u=i&&swingT>0?Math.sin((1-swingT/.45)*Math.PI):0,p=new V(),hq=new THREE.Quaternion();
   if(h){h.getWorldPosition(p);h.getWorldQuaternion(hq)}else{view.localToWorld(p.set(a.side*.3-u*.35,-.26,-.55-u*.15));hq.copy(q)}
   const sh=new V(a.side*.25,-.35,.08).applyQuaternion(yq).add(head),el=sh.clone().lerp(p,.45).add(new V(a.side*.12,-.14,0).applyQuaternion(yq));
@@ -1964,21 +2031,64 @@ if(0)for(let i=0;i<420;i++)gems[i%6].push([[R(-46,46),.05,R(-84,8)],[R(.05,.14),
 box(36,.4,13.6,rockM,0,5.8,4.8,cave);for(let x=-17;x<=17;x+=8.5){for(const z of [-1.5,10])box(.4,6,.4,woodM,x,3,z,cave);box(.3,.3,11.5,woodM,x,8.6,4.25,cave)}
 for(const x of [-3,-1.6])box(.12,.08,12,steelM,x,6.04,4.25,cave);
 // infinite pickaxe box
-const bin=new THREE.Group();bin.position.set(0,6,3);cave.add(bin);box(1.4,.8,.9,woodM,0,.4,0,bin);
+const bin=new THREE.Group();bin.position.set(0,6,3);bin.scale.setScalar(1.2);cave.add(bin);box(1.4,.8,.9,woodM,0,.4,0,bin);
 function pickaxe(){const g=new THREE.Group();box(.07,.8,.07,woodM,0,.25,0,g);box(.09,.11,.62,steelM,0,.64,0,g);return g}
 for(const x of [-.4,0,.4])pickaxe().children.forEach(c=>{const q=c.clone();q.position.x+=x;q.position.y+=.55;bin.add(q)});
 const myPick=pickaxe();myPick.visible=false;scene.add(myPick);let hasPick=false,swing=0,cd=0;const tipWas=new V();
-const nodes=[];for(let i=0;i<14;i++){const g=cluster(-15+(i%7)*5,6,i<7?1:8,i,1);nodes.push({g,hp:3,back:0})}
+const nodes=[];for(let i=0;i<14;i++){const type=i%4,g=cluster(-15+(i%7)*5,6,i<7?1:8,i,1);g.scale.setScalar(1.25);nodes.push({g,hp:3,back:0,type})}
 // zip lines: press E at either end (VR: put a hand on the glowing handle)
 const ropeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.fillStyle='#e0b56a';g.fillRect(0,0,32,32);g.strokeStyle='#8a5a26';g.lineWidth=7;for(let x=-32;x<64;x+=16){g.beginPath();g.moveTo(x,32);g.lineTo(x+32,0);g.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,60);return t})();
 const zips=[-1,1].map(s=>{const a=new V(s*12,1.3,-17),b=new V(s*12,7.3,-1.2),d=b.clone().sub(a),line=put(new THREE.CylinderGeometry(.06,.06,d.length(),8),new THREE.MeshBasicMaterial({map:ropeTex}),0,0,0);line.position.copy(a).addScaledVector(d,.5);line.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());
  for(const e of [a,b]){put(new THREE.TorusGeometry(.6,.09,8,24),lit(0xffe926),e.x,e.y,e.z);for(const q of [-.8,.8])box(.18,e.y+1,.18,woodM,e.x+q,e.y>3?e.y-.4:(e.y+1)/2,e.z,cave);box(1.8,.18,.18,woodM,e.x,e.y+1,e.z,cave);box(.05,1,.05,woodM,e.x,e.y+.5,e.z,cave)}
  const h=new THREE.Group();h.position.copy(a);cave.add(h);put(new THREE.TorusGeometry(.13,.035,8,18),lit(0x5ff6ff),0,0,0,h).rotation.y=1.5708;box(.6,.07,.07,steelM,0,-.2,0,h);const z=[a,b];z.handle=h;return z});
 let ride=null,zipLock=false,lastZ_=15,climb=null,ropeTip=false;const ropeGrip=[];
-// legless crawler that shoves you away from the crystals
-const shover=new THREE.Group();cave.add(shover);{const skin=mat(0x6a3a72,0x180820),b=(r,x,y,z,sx=1,sy=1,sz=1)=>ball(r,skin,x,y,z,shover).scale.set(sx,sy,sz);b(.45,0,.45,0,1,.7,1.5);b(.3,0,.6,.75);for(const x of [-1,1])ball(.07,lit(0xff3030),x*.13,.68,1.02,shover)}
-const claws_=[-1,1].map(x=>{const a=new THREE.Group();a.position.set(x*.35,.5,.3);shover.add(a);box(.14,.14,1,mat(0x6a3a72),x*.25,-.1,.35,a).rotation.y=x*.5;box(.12,.4,.12,mat(0x6a3a72),x*.5,-.3,.75,a);return a});
-shover.position.set(10,6,5);let stun=0;
+// Crystal guardian: a short, chunky 3D cave goblin with crystal growths.
+const shover=new THREE.Group();cave.add(shover);
+const claws_=[];
+{
+ const hide=mat(0x42634b,0x07180b),belly=mat(0x8b9b69,0x101a08),
+       dark=mat(0x17231a),eye=lit(0xffd84a),crystal=lit(0x34eaff),
+       horn=mat(0x263b31),tooth=mat(0xd9e7c7);
+ const part=(geo,m,x,y,z,sx=1,sy=1,sz=1,parent=shover)=>{
+  const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o};
+ const orb=(m,x,y,z,sx,sy,sz,parent=shover)=>part(new THREE.IcosahedronGeometry(1,2),m,x,y,z,sx,sy,sz,parent);
+ // squat body and oversized head
+ orb(hide,0,.43,0,.48,.43,.39);
+ orb(belly,0,.42,.29,.31,.27,.13);
+ orb(hide,0,.91,.04,.43,.38,.36);
+ // brows, eyes, nostrils and a toothy grin
+ for(const x of [-1,1]){
+  orb(dark,x*.17,.96,.345,.12,.095,.045);
+  orb(eye,x*.17,.96,.386,.055,.06,.025);
+  orb(horn,x*.33,1.13,.03,.13,.2,.13).rotation.z=-x*.48;
+  orb(horn,x*.17,.27,.02,.15,.12,.16);
+  part(new THREE.ConeGeometry(.045,.13,5),tooth,x*.09,.72,.39,.8,1,.8);
+ }
+ const mouth=part(new THREE.BoxGeometry(.27,.07,.035),dark,0,.75,.39);
+ // crystal cluster on its back and shoulders
+ for(const [x,y,z,sc] of [[-.25,.78,-.2,.18],[0,1.16,-.12,.23],[.24,.8,-.2,.16]]){
+  const c=part(new THREE.ConeGeometry(.13,.42,5),crystal,x,y,z,sc/.18,sc/.18,sc/.18);
+  c.rotation.z=x*.7;
+ }
+ // short legs
+ for(const x of [-.24,.24]){
+  orb(hide,x,.13,.02,.18,.18,.2);
+  orb(horn,x,.075,.16,.16,.07,.23);
+ }
+ // two chunky arms with animated claw hands
+ for(const x of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(x*.37,.66,.03);shover.add(arm);
+  orb(hide,x*.1,-.1,.02,.2,.23,.2,arm);
+  const hand=new THREE.Group();hand.position.set(x*.12,-.23,.12);arm.add(hand);
+  orb(belly,0,0,0,.14,.12,.12,hand);
+  for(let j=-1;j<=1;j++){
+   const claw=part(new THREE.ConeGeometry(.045,.22,5),tooth,j*.075,-.1,.11,.8,1,.8,hand);
+   claw.rotation.x=-.5;
+  }
+  claws_.push(arm);
+ }
+}
+shover.position.set(10,6,5);shover.scale.setScalar(.82);let stun=0;
 // your two monsters
 const SKIN=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#aaa';g.fillRect(0,0,256,256);for(let i=0;i<5000;i++){const v=40+Math.random()*215|0;g.fillStyle=`rgba(${v},${v},${v},.4)`;g.beginPath();g.arc(Math.random()*256,Math.random()*256,1+Math.random()*5,0,7);g.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
 function limbG(p,x,y,z,parts){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);for(const [m,a,b,r] of parts){const A=new V(...a),d=new V(...b).sub(A),q=put(new THREE.CylinderGeometry(r*.75,r,d.length(),7),m,0,0,0,g);q.position.copy(A).addScaledVector(d,.5);q.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize())}return g}
@@ -2103,7 +2213,7 @@ function caveTick(dt){if(over||map!==2){mine_[1].y=0;mine_[1].ride=null}if(map!=
   const tip=new V(0,.64,0).applyQuaternion(myPick.quaternion).add(myPick.position),fast=vr&&tip.distanceTo(tipWas)/dt>1.8;tipWas.copy(tip);
   if(cd<0&&(fast||(!vr&&keys.KeyF))){const hit=p=>vr?tip.distanceTo(p)<.8:Math.hypot(me_.x-p.x,me_.z-p.z)<2.6&&up_;if(!vr)swing=.25;
    if(hit(shover.position.clone().add(new V(0,.5,0)))){cd=.45;stun=4;const a=shover.position.clone().sub(me_).setY(0).normalize();shover.position.addScaledVector(a,3);thump(.6)}
-   else{const n=nodes.find(n=>n.g.visible&&hit(n.g.position.clone().add(new V(0,.5,0))));if(n){cd=.45;thump(.4);n.g.scale.multiplyScalar(.85);if(--n.hp<=0){n.g.visible=false;n.back=15;save.xp+=10;say('+10 XP! Total '+save.xp);try{localStorage.setItem('vinepanic',JSON.stringify(save))}catch(e){}}}}}}
+   else{const n=nodes.find(n=>n.g.visible&&hit(n.g.position.clone().add(new V(0,.5,0))));if(n){cd=.45;thump(.4);n.g.scale.multiplyScalar(.85);if(--n.hp<=0){n.g.visible=false;n.back=15;const reward=n.type===3?3:n.type===2?2:n.type===1?1:0;bag[reward]++;crystalHud();save.xp+=10;say('+1 '+GEMS[reward].name+' crystal and +10 XP! Total '+save.xp);try{localStorage.setItem('vinepanic',JSON.stringify(save))}catch(e){}}}}}}
  for(const n of nodes)if(!n.g.visible&&(n.back-=dt)<0){n.g.visible=true;n.hp=3;n.g.scale.setScalar(1)}
  // the shover
  stun-=dt;const s=shover.position;if(stun<0&&up_){const d=new V(me_.x-s.x,0,me_.z-s.z),len=d.length();d.normalize();shover.rotation.y=Math.atan2(d.x,d.z);
@@ -2132,7 +2242,7 @@ combine(scene,[...still,...decor]);
 combine(cave,[cave],[shover,...nodes.map(n=>n.g),...zips.map(z=>z.handle)]);
 for(const q of mine_){const moving=[...q.legs,...q.arms];combine(q.g,[q.g],moving);moving.forEach(o=>combine(o))}
 // ===== gem shredder and collectible gems =====
-const GEMS=[{name:'Red',color:0xff2448,coins:1,size:.2},{name:'Yellow',color:0xffe926,coins:5,size:.24},{name:'Blue',color:0x1ea0ff,coins:50,size:.55},{name:'Gold',color:0xffb300,coins:500,size:.7}];
+const GEMS=[{name:'Red',color:0xff2448,coins:1,size:.27},{name:'Yellow',color:0xffe926,coins:5,size:.31},{name:'Blue',color:0x1ea0ff,coins:50,size:.62},{name:'Gold',color:0xffb300,coins:500,size:.78}];
 const gen=new THREE.Group();gen.position.set(0,0,-12);cave.add(gen);const rollers=[],chips=[];let shredT=0;
 {const metal=mat(0x6d7488,0x161a26),dark=mat(0x191c26),hazard=mat(0xffc21a,0x3a2a00),neon=lit(0x2ff0ff);
  for(const x of [-1.6,1.6]){box(.5,2.5,2,metal,x,1.25,0,gen);box(.08,2.5,.08,neon,x*1.16,1.25,1.02,gen)}
@@ -2155,22 +2265,27 @@ const gen=new THREE.Group();gen.position.set(0,0,-12);cave.add(gen);const roller
 // gems: rare ones are bigger; each batch of one colour is a single draw
 const gemGeo=new THREE.OctahedronGeometry(1,0).toNonIndexed();
 {const n=gemGeo.attributes.position.count,col=[];for(let i=0;i<n;i++){const v=[1,.62,.85,.5,.95,.7,.55,.78][(i/3)|0];col.push(v,v,v)}gemGeo.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
-const gemMesh=GEMS.map(q=>{const m=new THREE.InstancedMesh(gemGeo,new THREE.MeshBasicMaterial({color:q.color,vertexColors:true,fog:false}),48);m.frustumCulled=false;m.count=0;cave.add(m);return m});
+const gemMesh=GEMS.map(q=>{const m=new THREE.InstancedMesh(gemGeo,new THREE.MeshBasicMaterial({color:q.color,vertexColors:true,fog:false}),72);m.frustumCulled=false;m.count=0;cave.add(m);return m});
 const bag=[0,0,0,0],dummyG=new THREE.Object3D();
+function crystalHud(){
+ const el=$('crystalInventory');
+ if(el)el.textContent='Crystals: '+bag.map((v,i)=>v+' '+GEMS[i].name).join(' · ');
+}
+
 function placeGem(q){const r=Math.random();q.type=r<.01?3:r<.06?2:r<.3?1:0;q.back=0;
  do{q.x=Math.random()*60-30;q.z=-6-Math.random()*48}while(Math.hypot(q.x,q.z+12)<4.5)}
-const gems=Array.from({length:48},()=>{const q={};placeGem(q);return q});
+const gems=Array.from({length:72},()=>{const q={};placeGem(q);return q});
 function gemTick(dt){const vr=ren.xr.isPresenting,me_=vr?head:rig.position,feet=vr?rig.position.y-off:jy,t=performance.now()/1000,n=[0,0,0,0];
  const at=vr?hands.filter(h=>h.userData.src).map(h=>h.getWorldPosition(new V())):[];
  gems.forEach((q,i)=>{if(q.back>0){if((q.back-=dt)<=0)placeGem(q);return}
   const size=GEMS[q.type].size,y=size+.2+Math.sin(t*2+i)*.06;
   if(me_.z<11&&(Math.hypot(me_.x-q.x,me_.z-q.z)<size+(vr?.25:.55)&&feet<1.5||at.some(p=>Math.hypot(p.x-q.x,p.y-y,p.z-q.z)<size+.25))){
-   bag[q.type]++;q.back=20;thump(.3);say(GEMS[q.type].name+' gem! Take it to the shredder');popup.write(GEMS[q.type].name+' gem!');popup.visible=true;popT=1.2;return}
+   bag[q.type]++;crystalHud();q.back=20;thump(.3);say(GEMS[q.type].name+' gem! Take it to the shredder');popup.write(GEMS[q.type].name+' gem!');popup.visible=true;popT=1.2;return}
   dummyG.position.set(q.x,y,q.z);dummyG.scale.set(size*.7,size,size*.7);dummyG.rotation.y=t+i;dummyG.updateMatrix();gemMesh[q.type].setMatrixAt(n[q.type]++,dummyG.matrix)});
  gemMesh.forEach((m,k)=>{m.count=n[k];m.instanceMatrix.needsUpdate=true});
  // feeding the shredder
  const total=bag.reduce((a,v,k)=>a+v*GEMS[k].coins,0);
- if(total&&feet<2&&Math.hypot(me_.x,me_.z+12)<3.2){save.coins+=total;const top=bag[3]?3:bag[2]?2:bag[1]?1:0;bag.fill(0);shredT=1.5;thump(.8);
+ if(total&&feet<2&&Math.hypot(me_.x,me_.z+12)<3.2){save.coins+=total;const top=bag[3]?3:bag[2]?2:bag[1]?1:0;bag.fill(0);crystalHud();shredT=1.5;thump(.8);
   for(const c of chips){c.t=1+Math.random()*.5;c.m.material.color.set(GEMS[top].color);c.m.position.set(Math.random()*2-1,1.5,.7);c.v.set(Math.random()*3-1.5,1+Math.random()*3,1+Math.random()*2)}
   shop();try{localStorage.setItem('vinepanic',JSON.stringify(save))}catch(e){}say('+'+total+(total>1?' coins':' coin')+'! Total '+save.coins);popup.write('+'+total+(total>1?' coins!':' coin!'));popup.visible=true;popT=2.5}
  shredT=Math.max(0,shredT-dt);for(const r of rollers)r.rotation.x+=dt*r.userData.dir*(shredT?14:1.5);
