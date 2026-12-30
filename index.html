@@ -1425,6 +1425,8 @@ const lvl=()=>Math.min(25,1+(save.xp/200|0));
 const BEASTS={pale:{n:'Rot',cost:10000},gray:{n:'Crawling Monster',cost:0},blue:{n:'Pickaxe',cost:20000,level:25}};
 const owns=k=>!!BEASTS[k]&&(!BEASTS[k].cost||(k==='blue'&&lvl()>=25)||save.own.includes('beast_'+k));
 const mine_b=()=>BEASTS[save.beast]&&owns(save.beast)?save.beast:'gray';
+// Everyone starts with the free Crawling Monster unless they already selected another owned monster.
+save.beast=BEASTS[save.beast]&&owns(save.beast)?save.beast:'gray';
 const rotInstances=[];
 let rotSource=null;
 function colorRotModel(model){
@@ -1592,9 +1594,16 @@ const shopTags=Object.keys(BEASTS).map((k,i)=>{
    if(save.coins<cost){declinedBuySound();say('Not enough coins for '+BEASTS[k].n+'!');return}
    save.coins-=cost;save.own.push('beast_'+k);$('coins').textContent=save.coins;
   }
-  save.beast=k;
+  if(save.beast===k){
+   if(k==='gray'){say('The free Crawling Monster is your starter monster and cannot be unequipped.');return}
+   save.beast='gray';
+   say(BEASTS[k].n+' unequipped. Crawling Monster equipped!');
+  }else{
+   save.beast=k;
+   say(BEASTS[k].n+' equipped!');
+  }
   try{localStorage.setItem('vinepanic',JSON.stringify(save))}catch(e){}
-  say(BEASTS[k].n+' equipped!');refreshMonsterShop();
+  refreshMonsterShop();
  };
  taps.push({o:button,r:.85,fn:tap},{o:base,r:1.1,fn:tap});
  return[k,t,tap,buttonText];
@@ -1603,7 +1612,9 @@ function refreshMonsterShop(){
  const root=$('monsterShopItems');if(!root)return;root.textContent='';
  for(const [k] of shopTags){
   const beast=BEASTS[k],b=document.createElement('button');
-  b.textContent=beast.n+' · '+(k==='blue'?'20,000 coins or Level 25':beast.cost?beast.cost.toLocaleString()+' coins':'FREE')+(save.beast===k?' ✓ EQUIPPED':owns(k)?' · EQUIP':' · BUY');
+  const action=owns(k)?(save.beast===k?(k==='gray'?'STARTER EQUIPPED · ALWAYS ON':'UNEQUIP'):'EQUIP'):'BUY';
+  b.textContent=beast.n+' · '+(k==='blue'?'20,000 coins or Level 25':beast.cost?beast.cost.toLocaleString()+' coins':'FREE')+' · '+action;
+  const world=shopTags.find(q=>q[0]===k)?.[3];if(world)world.write(action);
   b.style.cssText='margin:5px;padding:9px 12px;background:#39ff00;color:#062000;border:2px solid #a5ff75;border-radius:7px;font-weight:900;cursor:pointer';
   b.onclick=()=>{const entry=shopTags.find(q=>q[0]===k);entry[2]()};root.appendChild(b);
  }
