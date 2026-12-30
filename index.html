@@ -1617,7 +1617,7 @@ function blueMoves(dt){const vr=ren.xr.isPresenting;if(!(amMonster()&&mine_b()==
 let wounds={},pull=0,dPull=0,dHits=0,dCool=0,grabbed=[null,null],thrown=[null,0,0],thrownSeen={};const gPrev=[new V(),new V()],gVel=[new V(),new V()],gPos=[0,0,0];
 const others=()=>guest?board.map((q,i)=>[roster[i],q]).filter(([k,q])=>q&&k!==myId()):[...peers].filter(([,c])=>c.data).map(([k,c])=>[k,c.data]);
 function toss(id,speed){thrown=[id,thrown[1]+1,speed];grabbed=grabbed.map(g=>g===id?null:g);thump(.8)}
-function grabPlayers(dt){const vr=ren.xr.isPresenting;const can=amMonster()&&(testNear||!(got>180));if(over)wounds={};
+function grabPlayers(dt){const vr=ren.xr.isPresenting;const can=amMonster()&&!(got>180);if(over)wounds={};
  if(!can)grabbed=[null,null];
  else hands.forEach((h,i)=>{if(!vr&&i!==1)return;const grip=vr?grips()[i][1]>.6:!!keys.KeyG,p=h.getWorldPosition(new V()),local=rig.worldToLocal(p.clone());
   gVel[i].lerp(local.clone().sub(gPrev[i]).divideScalar(Math.max(dt,.008)),.5);gPrev[i].copy(local);
