@@ -1440,6 +1440,48 @@ new THREE.GLTFLoader().load('rot.glb',gltf=>{
  rotSource=gltf.scene;
  for(const target of rotInstances)applyRotModel(target);
 },undefined,error=>console.warn('Rot model could not load:',error));
+const pickaxeInstances=[];
+let pickaxeSource=null;
+function colorPickaxeModel(model){
+ model.traverse(part=>{
+  if(!part.isMesh||!part.geometry)return;
+  const geo=part.geometry,pos=geo.getAttribute('position');
+  if(!pos)return;
+  geo.computeBoundingBox();
+  const bb=geo.boundingBox,sz=bb.getSize(new V());
+  const colors=new Float32Array(pos.count*3);
+  for(let i=0;i<pos.count;i++){
+   const x=(pos.getX(i)-(bb.min.x+bb.max.x)*.5)/Math.max(sz.x,.0001);
+   const y=(pos.getY(i)-bb.min.y)/Math.max(sz.y,.0001);
+   const z=(pos.getZ(i)-(bb.min.z+bb.max.z)*.5)/Math.max(sz.z,.0001);
+   const front=z>.18;
+   const face=front&&y>.68;
+   const stomach=front&&y>.24&&y<.59&&Math.abs(x)<.42;
+   const c=(face||stomach)?new THREE.Color(0x39ff00):new THREE.Color(0x063b12);
+   colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;
+  }
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  const mats=Array.isArray(part.material)?part.material:[part.material];
+  part.material=mats.map(m=>new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.9,metalness:0,emissive:0x0a2600,emissiveIntensity:.5}));
+  if(part.material.length===1)part.material=part.material[0];
+ });
+}
+function applyPickaxeModel(target){
+ if(!pickaxeSource||!target)return;
+ const model=pickaxeSource.clone(true);
+ colorPickaxeModel(model);
+ model.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new V());
+ if(!size.y)return;
+ const scale=2.6/size.y;
+ model.scale.setScalar(scale);
+ model.position.set(-((bounds.min.x+bounds.max.x)*.5)*scale,-bounds.min.y*scale,-((bounds.min.z+bounds.max.z)*.5)*scale);
+ target.clear();target.add(model);target.userData.kind='pickaxe';
+}
+new THREE.GLTFLoader().load('pickaxe.glb',gltf=>{
+ pickaxeSource=gltf.scene;
+ for(const target of pickaxeInstances)applyPickaxeModel(target);
+},undefined,error=>console.warn('Pickaxe model could not load:',error));
 function beastModel(kind){
  const g=new THREE.Group();
  const sm=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.92,flatShading:true,emissive:e});
@@ -1448,7 +1490,11 @@ function beastModel(kind){
  const rod=(m,a,b,r,r2=r,p=g)=>{const A=new V(...a),d=new V(...b).sub(A),q=add(new THREE.CylinderGeometry(r2,r,d.length(),8),m,0,0,0,p);q.position.copy(A).addScaledVector(d,.5);q.quaternion.setFromUnitVectors(up,d.normalize());return q};
  const black=sm(0x09090b),tooth=sm(0xe9e4d7),glow=sm(0x39ff22,0x39ff22);
  if(kind==='blue'){
-   const b=mineBeast();b.scale.setScalar(.7);g.add(b);g.userData.pick=b.userData.pick;return g;
+   g.userData.kind='pickaxe';
+   g.scale.setScalar(.7);
+   pickaxeInstances.push(g);
+   if(pickaxeSource)applyPickaxeModel(g);
+   return g;
  }
  if(kind==='pale'){
    // ROT: full gray-furred body, long arms, hunched shoulders and detailed face.
@@ -1680,7 +1726,7 @@ function beastTick(dt){const vr=ren.xr.isPresenting,me_=amMonster(),blue=me_&&mi
  for(const [id,o] of peerBeasts)if(over||!peers.size&&!guest||!avatars.has(id)){scene.remove(o.m);peerBeasts.delete(id)}
  for(let i=chunks.length-1;i>=0;i--){const c=chunks[i];c.v.y-=9*dt;c.q.position.addScaledVector(c.v,dt);if(c.q.position.y<.12){c.q.position.y=.12;c.v.set(0,0,0)}else c.q.rotation.x+=dt*5;if((c.t-=dt)<0){scene.remove(c.q);chunks.splice(i,1)}}}
 function peerBeast(id,q,a){const on=!over&&mode===1&&it.includes(id)&&(!mimic()||!!q.tf);let o=peerBeasts.get(id);if(on&&(!o||o.k!==q.bs)){if(o)scene.remove(o.m);o={k:q.bs,m:beastModel(q.bs||'pale')};scene.add(o.m);peerBeasts.set(id,o)}
- for(const p_ of a.slice(0,6))p_.visible=!on;if(o){o.m.visible=on;if(q.bs==='blue')o.m.children[0].scale.setScalar(q.du?.42:.7);o.m.position.set(q.h[0],Math.max(0,q.h[1]-(q.bs==='blue'?(q.du?.8:1.55):1.6)),q.h[2]);o.m.rotation.y=q.y+Math.PI;const arm=o.m.getObjectByProperty('uuid',o.m.userData.pick);if(arm)arm.rotation.x=q.sw?-2:0}}
+ for(const p_ of a.slice(0,6))p_.visible=!on;if(o){o.m.visible=on;if(q.bs==='blue'){o.m.position.set(q.h[0],Math.max(0,q.h[1]-(q.du?.8:1.55))+Math.abs(Math.sin(performance.now()*.009))*.055,q.h[2]);o.m.rotation.y=q.y+Math.PI;o.m.rotation.z=Math.sin(performance.now()*.006)*.035;o.m.rotation.x=q.sw?-.18:Math.sin(performance.now()*.004)*.025}else{o.m.position.set(q.h[0],Math.max(0,q.h[1]-1.6),q.h[2]);o.m.rotation.y=q.y+Math.PI}const arm=o.m.getObjectByProperty('uuid',o.m.userData.pick);if(arm)arm.rotation.x=q.sw?-2:0}}
 const actingNew=()=>({2:[0,1],4:[2,3],6:[4,5],7:[2,3],8:[2,3],9:[2,3]})[map];
 // ===== Caves: dark crystal cave below, mine on top =====
 const cave=new THREE.Group();scene.add(cave);cave.visible=false;
